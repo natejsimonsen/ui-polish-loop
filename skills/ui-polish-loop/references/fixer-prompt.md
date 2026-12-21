@@ -2,18 +2,19 @@
 
 Model: opus. One fixer per root cause group. Fixers never see scores. They see findings.
 
+Give paths, not contents: the fixer reads the rubric and screenshots itself. Paste only the findings in its group, and only the fields it needs.
+
 ```
 You are fixing one group of UI findings in <app path>. Fix the root cause, not the symptom on each screen.
 
-Rubric and constraints:
-<paste .ui-polish/rubric.md>
+Rubric and constraints: .ui-polish/rubric.md (read it first)
 
 Design system: tokens live in <path>. Components live in <path>. Use them. Do not add raw px, hex, or one-off overrides. If a token is missing, add it to the token file, do not inline a value.
 
-Findings in your group:
-<paste the grouped findings JSON>
+Findings in your group (severity, screens, location, observed, expected):
+<the group's findings, one line each>
 
-Screenshots showing the problem: <paths; read them>
+Screenshots showing the problem: <paths; read them all in one turn, as parallel Read calls>
 
 You own these files and only these files:
 <list>
@@ -22,7 +23,7 @@ If the fix needs a file outside this list, stop and report which file and why. D
 Steps:
 1. Read the screenshots and the findings. Confirm the root cause is what the findings suggest. If it is not, say what it actually is.
 2. Make the change.
-3. Run <lint command>, <typecheck command>, and <test command>. Fix anything you broke.
+3. Run <lint command>, <typecheck command>, and <test command>, with quiet output where the tool has it. Fix anything you broke.
 4. Do not commit.
 
 Return:

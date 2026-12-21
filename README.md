@@ -1,13 +1,14 @@
 # ui-polish-loop
 
 A Claude Code skill that polishes a web app's UI in a loop. It screenshots
-every screen and state headless, has blind raters score them against a rubric
-you write, sends fixers after the root causes, then re-rates with fresh raters.
-It stops when the rubric is met, the scores stop improving, or the budget runs
-out.
+every screen and state headless, measures spacing, target sizes, focus
+indicators, and accessibility, has blind raters score each flow against a
+rubric you write, sends fixers after the root causes, then re-rates the flows
+that changed with fresh raters. It stops when the rubric is met, the scores
+stop improving, or the budget runs out.
 
-It is expensive. A full run can use 150 subagent calls. It never runs on its
-own; you start it with `/ui-polish-loop`.
+It is expensive: every rater is an Opus subagent, and a run uses tens of
+them. It never runs on its own; you start it with `/ui-polish-loop`.
 
 ## Install
 
@@ -25,19 +26,22 @@ Or from a shell, in one line:
 claude plugin marketplace add natejsimonsen/ui-polish-loop && claude plugin install ui-polish-loop@ui-polish-loop
 ```
 
-Or as a plain skill:
+Or as a plain skill, with its rater agent:
 
 ```
 git clone https://github.com/natejsimonsen/ui-polish-loop /tmp/ui-polish-loop
 cp -R /tmp/ui-polish-loop/skills/ui-polish-loop ~/.claude/skills/
+mkdir -p ~/.claude/agents && cp /tmp/ui-polish-loop/agents/ui-rater.md ~/.claude/agents/
 ```
 
 The capture script needs Playwright in the app you are polishing:
 
 ```
-npm i -D playwright @axe-core/playwright
+npm i -D playwright @axe-core/playwright odiff-bin
 npx playwright install chromium
 ```
+
+`odiff-bin` is optional: without it, round-to-round diffs compare bytes.
 
 ## Use
 
