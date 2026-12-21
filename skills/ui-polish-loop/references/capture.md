@@ -28,7 +28,7 @@ Run the script from a directory where `playwright` resolves (the app's package r
 ```bash
 scripts/capture.sh --url http://localhost:3000/settings \
   --out .ui-polish/round-1/settings/settings-default-desktop.png \
-  --viewport desktop --auth .ui-polish/auth.json --axe
+  --viewport desktop --auth .ui-polish/auth.json --axe --audit --tokens .ui-polish/tokens.json
 ```
 
 Run it again with `--viewport mobile` and `--scheme dark` as needed. Keep the file name pattern `<screen>-<state>-<viewport>.png` so rounds diff cleanly.
@@ -47,19 +47,33 @@ Step file, one JSON array:
   { "action": "click", "selector": "button[type=submit]" },
   { "action": "wait",  "selector": "[role=alert]" },
   { "action": "shot",  "name": "signup-validation-error" },
-  { "action": "hover", "selector": "a[href='/login']" },
-  { "action": "shot",  "name": "signup-login-link-hover" }
+  { "action": "states", "selector": "form button, form a", "name": "signup-controls-states", "max": 8 }
 ]
 ```
 
-Actions: `goto`, `click`, `fill`, `select`, `hover`, `focus`, `press` (key), `scroll` (dy), `wait` (selector or ms), `shot` (name).
+Actions: `goto`, `click`, `fill`, `select`, `hover`, `focus`, `press` (key), `scroll` (dy), `wait` (selector or ms), `shot` (name), `states` (selector, name, max).
+
+`states` crops up to `max` (default 8) elements matching the selector in their default, hover, and keyboard-focus states, with 8px around each so focus rings show, and lays them out as one image: one row per element, one column per state. Use it instead of a `hover` or `focus` step plus a full `shot` for each element. One sheet is one image for a rater to read, not three per element.
 
 ```bash
 scripts/capture.sh --steps .ui-polish/flows/signup.json \
   --out-dir .ui-polish/round-1/signup --viewport mobile --video --axe
 ```
 
-`shot` names get `-<WxH>-<scheme>` appended. `--video` writes a `.webm` into the out dir for transition review.
+`shot` and `states` names get `-<WxH>-<scheme>` appended. `--video` writes a `.webm` into the out dir for human transition review; raters cannot read video.
+
+## Axe and audit output
+
+`--axe` writes `<name>.axe.json`: one entry per violated rule with `id`, `impact`, `help`, `count`, and up to five target selectors. The full axe report is mostly HTML snippets that no rater needs.
+
+`--audit` writes `<name>.audit.json` after the screenshot:
+
+- `off_scale`: spacing (margin, padding, gap), font size, and radius values not in `--tokens`, with a count and up to three sample selectors. Skipped without `--tokens`.
+- `values`: the twelve most used values per group, so raters can see the de facto scale even without tokens.
+- `small_targets`: interactive elements smaller than 24px, or 44px on viewports under 768px wide. Links inside running text are exempt.
+- `no_focus_indicator`: elements that look the same focused by Tab as unfocused. The audit tabs through up to 40 elements, then restores focus and scroll. A page that opens something on focus will show it during the audit, never in the screenshot, which is taken first.
+
+`tokens.json` is px values per group: `{"spacing":[4,8,12,16,24,32],"type":[12,14,16,20,24],"radius":[4,8,12]}`. Radii of 999px and up count as pills and are never off-scale.
 
 ## What the script forces
 
@@ -73,12 +87,10 @@ scripts/capture.sh --steps .ui-polish/flows/signup.json \
 ## Pixel diff between rounds
 
 ```bash
-npx odiff .ui-polish/round-1/settings/settings-default-desktop.png \
-          .ui-polish/round-2/settings/settings-default-desktop.png \
-          .ui-polish/round-2/settings/settings-default-desktop.diff.png --threshold 0.05
+scripts/diff-rounds.sh .ui-polish/round-1 .ui-polish/round-2
 ```
 
-Exit code 22 means pixels differ. Any diff on a screen no fixer touched is a regression.
+It compares every PNG by relative path, skips byte-identical files, and runs odiff on the rest (`npm i -D odiff-bin`; without it a byte difference counts as a change). It writes `<name>.diff.png` next to each changed file and prints the changed files, new or missing files, and the flows to re-rate. Any change on a screen no fixer touched is a regression.
 
 ## Seed data
 
