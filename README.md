@@ -22,13 +22,13 @@ Answer `y` to add the marketplace, then pick the user scope.
 Or from a shell, in one line:
 
 ```
-claude plugin marketplace add natejsimonsen/monorepo && claude plugin install ui-polish-loop@monorepo
+claude plugin marketplace add natejsimonsen/ui-polish-loop && claude plugin install ui-polish-loop@ui-polish-loop
 ```
 
 Or as a plain skill:
 
 ```
-git clone https://github.com/natejsimonsen/monorepo /tmp/monorepo  # this skill is skills/ui-polish-loop
+git clone https://github.com/natejsimonsen/ui-polish-loop /tmp/ui-polish-loop
 cp -R /tmp/ui-polish-loop/skills/ui-polish-loop ~/.claude/skills/
 ```
 
@@ -57,6 +57,11 @@ All output goes in `.ui-polish/` in your project.
 ```
 claude --plugin-dir /path/to/ui-polish-loop
 ```
+
+## Source
+
+This repo is a read-only mirror of `skills/ui-polish-loop` in my private monorepo, updated on every change there.
+Issues and pull requests are welcome here; I apply them upstream and they come back through the mirror.
 
 ## License
 
