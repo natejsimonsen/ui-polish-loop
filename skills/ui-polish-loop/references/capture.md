@@ -9,9 +9,10 @@ npm i -D playwright @axe-core/playwright
 npx playwright install chromium
 ```
 
-Logged-in flows: save auth state once, headless, then reuse it.
+Logged-in flows: save auth state once, headless, then reuse it. The file holds a live session, so make sure Git ignores the folder first:
 
 ```bash
+mkdir -p .ui-polish && { [ -e .ui-polish/.gitignore ] || echo '*' > .ui-polish/.gitignore; }
 node -e "
 const {chromium}=require('playwright');(async()=>{
 const b=await chromium.launch({headless:true});const c=await b.newContext();const p=await c.newPage();
@@ -78,8 +79,8 @@ scripts/capture.sh --steps .ui-polish/flows/signup.json \
 ## What the script forces
 
 - `headless: true`, no exceptions.
-- Clock frozen at `--freeze-time` so timestamps and relative dates match across rounds.
-- `Math.random` pinned so randomized content is stable.
+- `Date` frozen at `--freeze-time` so timestamps and relative dates match across rounds. Timers still run.
+- `Math.random` seeded, so randomized content is the same every round.
 - All CSS animations and transitions set to zero duration, caret hidden.
 - `prefers-reduced-motion: reduce`, locale `en-US`, timezone UTC.
 - Waits for network idle and web fonts before each shot.

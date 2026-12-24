@@ -62,7 +62,7 @@ One per round. Same template, with one screenshot from each flow, `"flow": "glob
 ## Replicas
 
 - Round one: three raters per flow, output files `<flow>.a.json`, `<flow>.b.json`, `<flow>.c.json` in `.ui-polish/round-N/ratings/`.
-- Later rounds: three raters per flow with at least one changed screen (see `scripts/diff-rounds.sh`). Flows with no pixel change are not re-rated; `scripts/aggregate.sh --prev` carries their medians forward. Raters never see the carried scores, so this does not anchor anyone.
+- Later rounds: three raters per flow with at least one changed screen (see `scripts/diff-rounds.sh`). Flows with no pixel change are not re-rated; `scripts/aggregate.sh --prev` carries their medians and open findings forward. Raters never see the carried scores, so this does not anchor anyone.
 - The global chrome rater runs once per round.
 
 ## Aggregation
@@ -70,7 +70,7 @@ One per round. Same template, with one screenshot from each flow, `"flow": "glob
 Run `scripts/aggregate.sh .ui-polish/round-N [--prev .ui-polish/round-(N-1)]`. It:
 
 - takes the median of the replicas per screen per dimension, and per flow for consistency,
-- carries forward medians for screens that were not re-rated, marked as carried,
+- carries forward medians and rater findings for flows that were not re-rated, marked as carried,
 - folds axe violations and audit results in as measured findings,
 - writes `scores.json` and `findings.json` into the round directory,
 - prints one line per screen and one line per candidate finding, sorted by severity, with the number of raters that reported something on the same screen and dimension.

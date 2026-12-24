@@ -54,13 +54,22 @@ npx playwright install chromium
 3. It captures, rates, and shows you the ranked findings before fixing.
 4. It loops until done and asks before committing anything.
 
-All output goes in `.ui-polish/` in your project.
+All output goes in `.ui-polish/` in your project. The skill makes Git ignore that folder, because it can hold a saved
+login.
 
 ## Run from a checkout
 
 ```
 claude --plugin-dir /path/to/ui-polish-loop
 ```
+
+## Layout
+
+- `skills/ui-polish-loop/SKILL.md`: the loop. `references/` has the prompts, the rubric template and the capture guide.
+- `skills/ui-polish-loop/scripts/`: `capture.sh` takes and measures screenshots, `diff-rounds.sh` finds what changed,
+  `aggregate.sh` merges the ratings. The `.mjs` files do the work behind the `.sh` commands of the same name.
+- `agents/ui-rater.md`: the blind rater.
+- `tests/`: run them with `node --test tests/*.test.mjs`.
 
 ## Source
 

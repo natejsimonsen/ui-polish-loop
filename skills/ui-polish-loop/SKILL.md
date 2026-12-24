@@ -32,6 +32,12 @@ Parse `$ARGUMENTS`:
 
 ## Phase 0: Define the target (blocking)
 
+First keep the output folder out of the app's Git history. It will hold login cookies and screenshots:
+
+```bash
+mkdir -p .ui-polish && { [ -e .ui-polish/.gitignore ] || echo '*' > .ui-polish/.gitignore; }
+```
+
 Ask once, with AskUserQuestion, before any capture:
 
 1. Design philosophy. Offer: minimal and clean; elegant and expressive; dense and utilitarian; playful. Ask for one or two reference apps.
@@ -79,7 +85,7 @@ Raters are the `ui-rater` agent shipped with this plugin (`subagent_type: "ui-po
 
 Round one: three flow raters per flow, then take the median. Later rounds: three raters per flow that `scripts/diff-rounds.sh` reports as changed, none for unchanged flows. Their medians carry forward; the raters never see them, so nothing anchors.
 
-Raters write to `.ui-polish/round-N/ratings/<flow>.<a|b|c>.json`. Then run `scripts/aggregate.sh .ui-polish/round-N [--prev .ui-polish/round-(N-1)]`, which writes `scores.json` and `findings.json` and prints a compact summary. Read the summary, not the rating files.
+Raters write to `.ui-polish/round-N/ratings/<flow>.<a|b|c>.json`. Then run `scripts/aggregate.sh .ui-polish/round-N [--prev .ui-polish/round-(N-1)]`, which writes `scores.json` and `findings.json` and prints a compact summary. With `--prev`, flows that were not re-rated keep their scores and their open findings, marked `carried`. Read the summary, not the rating files.
 
 ## Phase 4: Triage
 
