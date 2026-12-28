@@ -1,0 +1,19 @@
+{
+  "title": "The loop screenshots, rates and fixes your app until the goals are met or it stops improving",
+  "nodes": {
+    "goals": { "at": [0, 0], "text": "Your design goals", "note": "the rubric", "color": "yellow" },
+    "shoot": { "at": [1, 0], "text": "Screenshot it all", "note": "and measure it", "color": "blue" },
+    "rate": { "at": [2, 0], "text": "Blind raters", "note": "score what they see", "color": "purple" },
+    "stop": { "at": [2, 1], "text": "Time to stop?", "shape": "question" },
+    "fix": { "at": [1, 1], "text": "Fixers", "note": "fix the shared cause", "color": "purple" },
+    "report": { "at": [2, 2], "text": "Report to you", "note": "goals met, stuck\nor out of budget", "color": "yellow" }
+  },
+  "arrows": [
+    { "from": "stop", "to": "fix", "text": "no" },
+    { "from": "fix", "to": "shoot", "text": "next round" },
+    { "from": "stop", "to": "report", "text": "yes" },
+    { "from": "goals", "to": "shoot" },
+    { "from": "shoot", "to": "rate" },
+    { "from": "rate", "to": "stop" }
+  ]
+}

@@ -1,14 +1,19 @@
 # ui-polish-loop
 
-A Claude Code skill that polishes a web app's UI in a loop. It screenshots
-every screen and state headless, measures spacing, target sizes, focus
-indicators, and accessibility, has blind raters score each flow against a
-rubric you write, sends fixers after the root causes, then re-rates the flows
-that changed with fresh raters. It stops when the rubric is met, the scores
-stop improving, or the budget runs out.
+A Claude Code skill that keeps improving how your web app looks and works. It screenshots every screen, has
+AI raters score them, fixes what they found, and goes again.
 
-It is expensive: every rater is an Opus subagent, and a run uses tens of
-them. It never runs on its own; you start it with `/ui-polish-loop`.
+![The loop screenshots, rates and fixes your app until the goals are met or it stops improving](docs/loop.excalidraw.svg)
+
+- **Your goals decide.** You answer a few design questions, and the answers become the rubric (the scoring guide).
+- **It measures too**: spacing, target sizes, focus indicators and accessibility, in a browser you never see.
+- **Raters are blind.** They never see earlier scores or what changed. Each round uses fresh ones, and only for
+  the flows (such as signup or checkout) that changed.
+- **Fixers go for the root cause**, such as a shared button, never one screen at a time.
+- **It stops** when the rubric is met, the scores stop improving, or the budget runs out.
+
+**It is expensive**: every rater is an Opus subagent, and a run uses tens of them. It never runs on its own; you
+start it with `/ui-polish-loop`.
 
 ## Install
 
