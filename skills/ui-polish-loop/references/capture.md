@@ -2,27 +2,32 @@
 
 `scripts/capture.sh` is the only approved way to take screenshots in this loop. It is always headless.
 
-## Setup, once per project
+## Setup, once per machine
 
 ```bash
-npm i -D playwright @axe-core/playwright
-npx playwright install chromium
+brew install agent-browser   # or: npm i -g agent-browser
+agent-browser install        # downloads Chrome; skip it when Google Chrome is installed
 ```
+
+`agent-browser doctor` says what is missing. Video also needs `ffmpeg`.
 
 Logged-in flows: save auth state once, headless, then reuse it. The file holds a live session, so make sure Git ignores the folder first:
 
 ```bash
 mkdir -p .ui-polish && { [ -e .ui-polish/.gitignore ] || echo '*' > .ui-polish/.gitignore; }
-node -e "
-const {chromium}=require('playwright');(async()=>{
-const b=await chromium.launch({headless:true});const c=await b.newContext();const p=await c.newPage();
-await p.goto('http://localhost:3000/login');
-await p.fill('[name=email]','test@example.com');await p.fill('[name=password]','pass');
-await p.click('button[type=submit]');await p.waitForURL('**/dashboard');
-await c.storageState({path:'.ui-polish/auth.json'});await b.close();})()"
+S="--session ui-polish-login"
+agent-browser $S open http://localhost:3000/login
+agent-browser $S fill '[name=email]' test@example.com
+agent-browser $S fill '[name=password]' pass
+agent-browser $S click 'button[type=submit]'
+agent-browser $S wait --url '**/dashboard'
+agent-browser $S state save .ui-polish/auth.json
+agent-browser $S close
 ```
 
-Run the script from a directory where `playwright` resolves (the app's package root), or point `NODE_PATH` at a `node_modules` that has it. If the bundled Chromium revision is missing, the script falls back to an installed Chrome or Edge, still headless, and says so on stderr.
+That is for test accounts: other programs can read a password typed as a command argument. For a real one, use `agent-browser auth save <name> --password-stdin`, then `auth login <name>`. A Playwright `storageState` file also works as `--auth`.
+
+Each run starts its own browser and closes it, also when a step fails.
 
 ## One page
 
@@ -52,7 +57,7 @@ Step file, one JSON array:
 ]
 ```
 
-Actions: `goto`, `click`, `fill`, `select`, `hover`, `focus`, `press` (key), `scroll` (dy), `wait` (selector or ms), `shot` (name), `states` (selector, name, max).
+Selectors are CSS. Actions: `goto`, `click`, `fill`, `select`, `hover`, `focus`, `press` (key), `scroll` (dy), `wait` (selector or ms), `shot` (name), `states` (selector, name, max).
 
 `states` crops up to `max` (default 8) elements matching the selector in their default, hover, and keyboard-focus states, with 8px around each so focus rings show, and lays them out as one image: one row per element, one column per state. Use it instead of a `hover` or `focus` step plus a full `shot` for each element. One sheet is one image for a rater to read, not three per element.
 
@@ -78,12 +83,13 @@ scripts/capture.sh --steps .ui-polish/flows/signup.json \
 
 ## What the script forces
 
-- `headless: true`, no exceptions.
+- Headless, no exceptions.
 - `Date` frozen at `--freeze-time` so timestamps and relative dates match across rounds. Timers still run.
 - `Math.random` seeded, so randomized content is the same every round.
 - All CSS animations and transitions set to zero duration, caret hidden.
 - `prefers-reduced-motion: reduce`, locale `en-US`, timezone UTC.
-- Waits for network idle and web fonts before each shot.
+- On `mobile` and `tablet`: a touch screen without hover, so hover styles stay off.
+- Waits up to 10 seconds for network idle and web fonts before each shot.
 
 ## Pixel diff between rounds
 
@@ -95,4 +101,4 @@ It compares every PNG by relative path, skips byte-identical files, and runs odi
 
 ## Seed data
 
-Empty, loading, and long-content states need data. Write a seed command into `.ui-polish/setup.md` and run it before every round. For loading states, add a `wait` step with a short `ms` right after `goto`, or throttle with a route handler in a custom step file. Do not screenshot a spinner that depends on network speed and call it reproducible.
+Empty, loading, and long-content states need data. Write a seed command into `.ui-polish/setup.md` and run it before every round. For loading states, add a `wait` step with a short `ms` right after `goto`, or slow the response down in the app's dev server. Do not screenshot a spinner that depends on network speed and call it reproducible.

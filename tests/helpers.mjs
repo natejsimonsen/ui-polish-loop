@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -23,4 +23,14 @@ export const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(...pa
 export function run(script, args, options = {}) {
   const r = spawnSync('bash', [path.join(scripts, script), ...args], { encoding: 'utf8', ...options });
   return { code: r.status, out: r.stdout, err: r.stderr };
+}
+
+export function runAsync(script, args) {
+  return new Promise(resolve => {
+    const p = spawn('bash', [path.join(scripts, script), ...args]);
+    let out = '', err = '';
+    p.stdout.on('data', d => { out += d; });
+    p.stderr.on('data', d => { err += d; });
+    p.on('close', code => resolve({ code, out, err }));
+  });
 }

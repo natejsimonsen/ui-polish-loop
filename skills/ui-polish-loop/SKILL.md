@@ -62,13 +62,13 @@ Show the inventory to the user. This is the finish line. Do not skip the review 
 
 ## Phase 2: Capture
 
-Use `scripts/capture.sh` (bash wrapper over headless Playwright). It freezes time, disables animations, pins device scale factor, forces reduced motion, and never opens a window. Pass `--url` for one page or `--steps` with a JSON step file per flow. See `references/capture.md`.
+Use `scripts/capture.sh` (bash wrapper over headless `agent-browser`). It freezes time, disables animations, pins device scale factor, forces reduced motion, and never opens a window. Pass `--url` for one page or `--steps` with a JSON step file per flow. See `references/capture.md`.
 
 Per screen and viewport, save to `.ui-polish/round-N/<flow>/<screen>-<state>-<viewport>.png`:
 
 - Full page screenshot.
 - One `states` sheet per group of interactive elements (nav links, buttons, form fields): a single image with default, hover, and focus crops of each element. Do not take a full screenshot per element per state.
-- An axe report (`--axe`; needs `@axe-core/playwright`) and a style audit (`--audit --tokens .ui-polish/tokens.json`) alongside each screen. The audit measures off-scale spacing, type, and radius values, targets below the WCAG minimum, and elements with no visible keyboard focus. These are facts, not opinions: they go straight into triage, and raters use them instead of estimating pixels.
+- An axe report (`--axe`) and a style audit (`--audit --tokens .ui-polish/tokens.json`) alongside each screen. The audit measures off-scale spacing, type, and radius values, targets below the WCAG minimum, and elements with no visible keyboard focus. These are facts, not opinions: they go straight into triage, and raters use them instead of estimating pixels.
 - A short video only when a transition needs human review. Raters cannot watch video; do not give it to them.
 
 Also capture a dark-mode variant when the app supports one.
@@ -77,7 +77,7 @@ Keep naming identical across rounds so pixel diffs line up.
 
 ## Phase 3: Rate
 
-Raters are the `ui-rater` agent shipped with this plugin (`subagent_type: "ui-polish-loop:ui-rater"`): blind, Read and Write only, Opus at medium effort. It reads all its inputs in one turn, writes its JSON to a file, and replies with one line. Use the templates in `references/rater-prompt.md`.
+Raters are the `ui-rater` agent shipped with this plugin (`subagent_type: "ui-polish-loop:ui-rater"`, or `"ui-rater"` when the skill was copied in without the plugin): blind, Read and Write only, Opus at medium effort. It reads all its inputs in one turn, writes its JSON to a file, and replies with one line. Use the templates in `references/rater-prompt.md`.
 
 **Flow raters.** One agent per flow. Inputs: every screenshot and states sheet of the flow in order, each screen's purpose from the inventory, its axe and audit files, and the rubric. It scores each screen for usability, consistency, and beauty, scores the flow's cross-screen consistency, and writes findings with location, severity, and a suggested root cause. One agent covers what used to take a per-screen rater and a per-flow rater, so each image is read once.
 

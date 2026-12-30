@@ -39,11 +39,12 @@ cp -R /tmp/ui-polish-loop/skills/ui-polish-loop ~/.claude/skills/
 mkdir -p ~/.claude/agents && cp /tmp/ui-polish-loop/agents/ui-rater.md ~/.claude/agents/
 ```
 
-The capture script needs Playwright in the app you are polishing:
+The capture script needs [agent-browser](https://agent-browser.dev), and Node:
 
 ```
-npm i -D playwright @axe-core/playwright odiff-bin
-npx playwright install chromium
+brew install agent-browser   # or: npm i -g agent-browser
+agent-browser install        # downloads Chrome; skip it when Google Chrome is installed
+npm i -D odiff-bin           # in the app you are polishing
 ```
 
 `odiff-bin` is optional: without it, round-to-round diffs compare bytes.

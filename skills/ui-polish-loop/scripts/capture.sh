@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Headless Playwright capture. Never opens a visible window.
+# Headless agent-browser capture. Never opens a visible window.
 #
 # One page:
 #   capture.sh --url http://localhost:3000/login --out shots/login-desktop.png
@@ -11,9 +11,9 @@
 #   --viewport desktop|mobile|tablet|WxH   (default desktop = 1440x900)
 #   --scheme light|dark                    (default light)
 #   --scale N                              (device scale factor, default 2)
-#   --auth state.json                      (Playwright storageState for logged-in runs)
-#   --video                                (record .webm of the flow into --out-dir)
-#   --axe                                  (write <name>.axe.json if @axe-core/playwright is installed)
+#   --auth state.json                      (saved with `agent-browser state save`, for logged-in runs)
+#   --video                                (record a .webm of the --steps flow into --out-dir; needs ffmpeg)
+#   --axe                                  (write <name>.axe.json: accessibility violations)
 #   --audit                                (write <name>.audit.json: off-scale values, small targets, missing focus indicators)
 #   --tokens tokens.json                   (scale for --audit: {"spacing":[4,8],"type":[14,16],"radius":[4,8]}, px)
 #   --freeze-time ISO                      (default 2026-01-15T10:00:00Z)
@@ -52,22 +52,16 @@ if [[ -n "$STEPS" && -z "$OUT_DIR" ]]; then echo "--steps needs --out-dir" >&2; 
 
 case "$VIEWPORT" in
   desktop) W=1440; H=900 ;;
-  tablet)  W=834;  H=1194 ;;
-  mobile)  W=390;  H=844 ;;
+  tablet)  W=834;  H=1194; TOUCH=1 ;;
+  mobile)  W=390;  H=844; TOUCH=1 ;;
   *x*)     W="${VIEWPORT%x*}"; H="${VIEWPORT#*x}" ;;
   *) echo "bad --viewport: $VIEWPORT" >&2; exit 2 ;;
 esac
 
-# Find a playwright install: local node_modules, then global.
-resolve_pw() {
-  if node -e "require.resolve('playwright')" 2>/dev/null; then echo ""; return; fi
-  local g; g="$(npm root -g 2>/dev/null || true)"
-  if [[ -n "$g" && -d "$g/playwright" ]]; then echo "$g"; return; fi
-  echo "playwright not found. run: npm i -D playwright && npx playwright install chromium" >&2
+if ! command -v agent-browser >/dev/null; then
+  echo "agent-browser not found. run: brew install agent-browser (or npm i -g agent-browser), then agent-browser install" >&2
   exit 3
-}
-EXTRA_NODE_PATH="$(resolve_pw)"
-export NODE_PATH="${EXTRA_NODE_PATH}${NODE_PATH:+:$NODE_PATH}"
+fi
 
 [[ -n "$OUT" ]] && mkdir -p "$(dirname "$OUT")"
 [[ -n "$OUT_DIR" ]] && mkdir -p "$OUT_DIR"
@@ -75,6 +69,6 @@ export NODE_PATH="${EXTRA_NODE_PATH}${NODE_PATH:+:$NODE_PATH}"
 export CAP_URL="$URL" CAP_STEPS="$STEPS" CAP_OUT="$OUT" CAP_OUT_DIR="$OUT_DIR"
 export CAP_W="$W" CAP_H="$H" CAP_SCHEME="$SCHEME" CAP_SCALE="$SCALE" CAP_AUTH="$AUTH"
 export CAP_VIDEO="$VIDEO" CAP_AXE="$AXE" CAP_FREEZE="$FREEZE" CAP_FULL="$FULL"
-export CAP_AUDIT="$AUDIT" CAP_TOKENS="$TOKENS"
+export CAP_TOUCH="${TOUCH:-0}" CAP_AUDIT="$AUDIT" CAP_TOKENS="$TOKENS"
 
 exec node "$(dirname "$0")/capture.mjs"
